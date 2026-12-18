@@ -1,0 +1,5 @@
+fn main() {
+    if std::env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows" {
+        vcpkg::Config::new().find_package("libheif").expect("Install libheif using vcpkg x64-windows-static");
+    } else { println!("cargo:rustc-link-lib=heif"); }
+}

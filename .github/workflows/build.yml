@@ -1,0 +1,26 @@
+name: Build Windows x64
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: windows-2022
+    env:
+      VCPKGRS_TRIPLET: x64-windows-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Install static HEIF libraries
+        shell: pwsh
+        run: |
+          $root = "$env:VCPKG_INSTALLATION_ROOT"
+          if (!$root) { throw 'vcpkg not found' }
+          "VCPKG_ROOT=$root" >> $env:GITHUB_ENV
+          & "$root/vcpkg.exe" install 'libheif:x64-windows-static'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Compile
+        run: cargo build --release --target x86_64-pc-windows-msvc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HEIC2JPEG-Windows-x64
+          path: target/x86_64-pc-windows-msvc/release/heic2jpeg.exe
