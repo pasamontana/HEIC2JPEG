@@ -6,7 +6,7 @@ jobs:
     env:
       VCPKGRS_TRIPLET: x64-windows-static
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
